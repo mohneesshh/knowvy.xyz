@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowvy Technologies | Student developer community in India</title>
+  <meta name="description"
+    content="Knowvy is a student developer community from Bhopal, hosting hackathons, workshops and meetups across India.">
+  <meta name="theme-color" content="#7B2EFF">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply a saved theme before the page paints; otherwise the system setting is used
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "dark" || saved === "light") document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="logo" href="#top" aria-label="Knowvy Technologies, back to top">
+      <img src="images/logo.png" alt="">
+    </a>
+    <nav aria-label="Main">
+      <a href="#about">About</a>
+      <a href="#programs">Programs</a>
+      <a href="#events">Events</a>
+      <a href="#core-team">Core team</a>
+    </nav>
+    <div class="tools">
+      <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>
+        </svg>
+      </button>
+      <a class="btn btn-yellow" href="#join">Join us</a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <section class="block purple hero" id="top">
+      <h1>
+        <span>Building the</span>
+        <span>premier student</span>
+        <span>developer hub</span>
+      </h1>
+      <p class="lead">Hackathons, workshops and meetups for students who want to build, learn and grow together.</p>
+      <div class="actions">
+        <a class="btn btn-yellow" href="#join">Join the community</a>
+        <a class="btn btn-outline" href="#events">See past events</a>
+      </div>
+    </section>
+
+    <div class="split">
+      <img class="photo" src="images/community.jpg" width="1600" height="1200"
+        alt="Students and organisers together at Microsoft Build localhost Bhopal">
+      <section class="block yellow stats" aria-label="Knowvy in numbers">
+        <p class="big">4,500+</p>
+        <p class="caption">Active members <i>&rarr;</i> across India</p>
+        <dl>
+          <div>
+            <dt>Events and meetups</dt>
+            <dd>35+</dd>
+          </div>
+          <div>
+            <dt>National hackathons</dt>
+            <dd>3</dd>
+          </div>
+          <div>
+            <dt>Cities</dt>
+            <dd>10+</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="open about" id="about">
+      <h2>College shouldn&rsquo;t limit your engineering potential</h2>
+      <div>
+        <p>Founded by students in Bhopal, Knowvy Technologies runs hands-on dev days, flagship hackathons, open-source
+          cohorts and community meetups.</p>
+        <p>Whether you&rsquo;re writing your first line of JavaScript or building AI agents, you get the stage, the
+          mentorship and the peer network to succeed.</p>
+      </div>
+    </section>
+
+    <section class="open" id="programs">
+      <h2>Seven ways to ship</h2>
+      <ul class="programs">
+        <li>
+          <h3>Hackathons</h3>
+          <p>Offline and remote, with prize pools</p>
+        </li>
+        <li>
+          <h3>Workshops</h3>
+          <p>Hands-on, small cohorts, mentorship</p>
+        </li>
+        <li>
+          <h3>Bootcamps</h3>
+          <p>Six-week intensives, production code</p>
+        </li>
+        <li>
+          <h3>Meetups</h3>
+          <p>City-first, monthly, good for networking</p>
+        </li>
+        <li>
+          <h3>Tech talks and AMAs</h3>
+          <p>Founders, staff engineers, architects</p>
+        </li>
+        <li>
+          <h3>Open source</h3>
+          <p>Maintainer track and PR sprints</p>
+        </li>
+        <li>
+          <h3>Career sessions</h3>
+          <p>Resume reviews and mock interviews</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="events" aria-labelledby="events-title">
+      <h2 class="events-title" id="events-title">Past events</h2>
+      <div class="block purple feature">
+        <div>
+          <h3>TIC National Hackathon</h3>
+          <p class="caption">TIT Bhopal <i>&rarr;</i> April 2026</p>
+        </div>
+        <div>
+          <p>Technocrats Innovation Challenge, a 36-hour offline hackathon organised with Vexite Studio.</p>
+          <ul class="facts">
+            <li>250+ hackers</li>
+            <li>50 teams</li>
+            <li>&#8377;100k prize pool</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="events">
+        <article>
+          <img src="images/copilot-dev-days.jpg" width="1000" height="753" loading="lazy"
+            alt="A speaker presenting to a full hall at GitHub Copilot Dev Days">
+          <h3>GitHub Copilot Dev Days</h3>
+          <p class="caption">180+ developers <i>&rarr;</i> July 2025</p>
+        </article>
+        <article>
+          <img src="images/ms-build.jpg" width="1000" height="1333" loading="lazy"
+            alt="A Git and GitHub session at Microsoft Build Bhopal">
+          <h3>MS Build Bhopal</h3>
+          <p class="caption">220+ participants <i>&rarr;</i> June 2026</p>
+        </article>
+        <article>
+          <img src="images/aws-builder-day.jpg" width="1000" height="667" loading="lazy"
+            alt="Group photo of attendees at AWS Builder Day">
+          <h3>AWS Builder Day</h3>
+          <p class="caption">160+ participants <i>&rarr;</i> December 2025</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="open partners" aria-labelledby="partners-title">
+      <h2 id="partners-title">We&rsquo;ve collaborated with</h2>
+      <ul>
+        <li>Google for Developers</li>
+        <li>Microsoft for Students</li>
+        <li>GitHub Education</li>
+        <li>MLH</li>
+        <li>AWS</li>
+        <li>HeyGen</li>
+        <li>Miro</li>
+        <li>Unstop</li>
+        <li>LYZR AI</li>
+      </ul>
+    </section>
+
+    <section class="block yellow cta" id="join">
+      <h2>Become a part of Knowvy</h2>
+      <p class="lead">Get daily announcements, event passes and quick updates in our WhatsApp group.</p>
+      <div class="actions">
+        <a class="btn btn-black" href="https://chat.whatsapp.com/ByhJB7Rs9jpHcwGIUPWq9j" target="_blank"
+          rel="noopener">Join on WhatsApp</a>
+      </div>
+      <p class="social">
+        <a href="https://linkedin.com/company/knowvy" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://instagram.com/knowvy.technologies" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://x.com/knowvytech" target="_blank" rel="noopener">X</a>
+      </p>
+    </section>
+
+    <section class="block purple cta" id="core-team">
+      <h2>Lead your city or college</h2>
+      <p class="lead">Join the core team to organise events, mentor your peers and represent the community.</p>
+      <div class="actions">
+        <a class="btn btn-yellow" href="https://luma.com/t8py1f35" target="_blank" rel="noopener">Apply for the core
+          team</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="block black">
+    <div class="logo"><img src="images/logo.png" alt="Knowvy Technologies"></div>
+    <p>Perks with purpose, events with impact.</p>
+    <p>&copy; 2026 Knowvy Technologies</p>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const toggle = document.querySelector(".theme");
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const isDark = () => (root.dataset.theme ? root.dataset.theme === "dark" : system.matches);
+    const sync = () => toggle.setAttribute("aria-pressed", isDark());
+
+    toggle.addEventListener("click", () => {
+      root.dataset.theme = isDark() ? "light" : "dark";
+      try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+      sync();
+    });
+    system.addEventListener("change", sync);
+    toggle.hidden = false;
+    sync();
+  </script>
+</body>
+
+</html>
