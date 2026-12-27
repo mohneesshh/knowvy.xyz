@@ -1,0 +1,27 @@
+// Local development only. Anything not listed here uses the CLI default.
+// https://supabase.com/docs/guides/local-development/cli/config
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "knowvy",
+  "api": {
+    // Same as new hosted projects: tables need explicit GRANTs.
+    "auto_expose_new_tables": false
+  },
+  "db": {
+    "major_version": 17
+  },
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "external": {
+      "google": {
+        "enabled": true,
+        "client_id": "env(NEXT_PUBLIC_GOOGLE_CLIENT_ID)",
+        "skip_nonce_check": false
+      }
+    }
+  },
+  "functions": {
+    // The function checks the caller's token itself.
+    "delete-account": { "verify_jwt": false }
+  }
+}

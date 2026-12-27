@@ -168,6 +168,8 @@ export function Footer() {
               System active
             </span>
             <span className="u-label-sm text-muted-foreground">India 🇮🇳</span>
+            <Link href="/privacy" className="u-label-sm u-link text-muted-foreground">Privacy</Link>
+            <Link href="/terms" className="u-label-sm u-link text-muted-foreground">Terms</Link>
           </div>
         </div>
       </div>

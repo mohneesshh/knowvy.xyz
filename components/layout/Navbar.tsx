@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, ChevronDown, UserRound } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Menu as Dropdown } from "@base-ui/react/menu";
 
 import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "@/components/shared/Logo";
@@ -18,6 +19,21 @@ const NAV_LINKS = [
   { name: "Milestones", href: "/#achievements" },
   { name: "Join Us", href: "/#join" },
   { name: "Join Core Team", href: "/#core-team" },
+];
+
+/* Pages outside the home page, listed under "New".
+   The account pages appear only when sign-in is configured for this build. */
+const NEW_LINKS = [
+  ...(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
+    ? [
+        { name: "Sign in", href: "/login" },
+        { name: "My profile", href: "/app/profile" },
+        { name: "Onboarding", href: "/app/onboarding" },
+      ]
+    : []),
+  { name: "Card Maker", href: "/card-maker" },
+  { name: "Privacy", href: "/privacy" },
+  { name: "Terms", href: "/terms" },
 ];
 
 export function Navbar() {
@@ -87,13 +103,49 @@ export function Navbar() {
                 {link.name}
               </Link>
             ))}
+
+            <Dropdown.Root>
+              <Dropdown.Trigger className="inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-2 text-[12.5px] font-medium text-muted-foreground transition-colors duration-200 hover:bg-surface-2 hover:text-foreground data-[popup-open]:bg-surface-2 data-[popup-open]:text-foreground">
+                New
+                <ChevronDown size={13} />
+              </Dropdown.Trigger>
+              <Dropdown.Portal>
+                <Dropdown.Positioner sideOffset={10} align="end" className="z-[60]">
+                  <Dropdown.Popup className="min-w-44 rounded-2xl border border-border bg-background p-1.5 shadow-[var(--shadow-card)]">
+                    {NEW_LINKS.map((link) => (
+                      <Dropdown.LinkItem
+                        key={link.href}
+                        closeOnClick
+                        render={<Link href={link.href} />}
+                        className="block rounded-xl px-3 py-2 text-[12.5px] font-medium text-muted-foreground outline-none data-[highlighted]:bg-surface-2 data-[highlighted]:text-foreground"
+                      >
+                        {link.name}
+                      </Dropdown.LinkItem>
+                    ))}
+                  </Dropdown.Popup>
+                </Dropdown.Positioner>
+              </Dropdown.Portal>
+            </Dropdown.Root>
           </nav>
 
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
 
-            <Link href="/#join" className="hidden md:inline-flex">
+            {/* Appears once Google sign-in is configured for this build */}
+            {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
+              <Link
+                href="/login"
+                aria-label="Sign in"
+                title="Sign in"
+                className="grid size-10 place-items-center rounded-full border border-border bg-background/70 text-muted-foreground backdrop-blur-xl transition-colors hover:border-border-strong hover:text-foreground"
+              >
+                <UserRound size={16} />
+              </Link>
+            )}
+
+            {/* Hidden at lg: the pill nav needs the room there, and already links to Join Us */}
+            <Link href="/#join" className="hidden md:inline-flex lg:hidden xl:inline-flex">
               <span className="u-btn u-btn-primary h-10 px-5 text-[12.5px]">
                 Join community
                 <ArrowUpRight size={15} />
@@ -123,7 +175,7 @@ export function Navbar() {
               transition={{ duration: 0.25 }}
               className="fixed inset-0 z-40 bg-background lg:hidden"
             >
-              <div className="flex h-full flex-col justify-between px-6 pb-10 pt-28">
+              <div className="mt-24 flex h-[calc(100%-6rem)] flex-col justify-between overflow-y-auto px-6 pb-10 pt-4">
                 <nav className="flex flex-col">
                   {NAV_LINKS.map((link, i) => (
                     <motion.div
@@ -146,6 +198,25 @@ export function Navbar() {
                       </Link>
                     </motion.div>
                   ))}
+
+                  <details className="group border-b border-border py-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between">
+                      <span className="u-display text-[7vw] leading-none sm:text-3xl">New</span>
+                      <ChevronDown size={18} className="text-muted-foreground transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="mt-3 flex flex-col">
+                      {NEW_LINKS.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          onClick={() => setMobileOpen(false)}
+                          className="py-2.5 text-sm font-medium text-muted-foreground"
+                        >
+                          {link.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
                 </nav>
 
                 <Link href="/#join" onClick={() => setMobileOpen(false)} className="mt-8">

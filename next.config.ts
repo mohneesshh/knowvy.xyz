@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Plain files in out/, no server. Cloudflare serves them.
+  output: "export",
 };
 
 export default nextConfig;
