@@ -14,9 +14,29 @@ npm run dev                  # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `npm run build` | Writes the site to `out/` |
-| `npm run preview` | Builds and serves `out/` as Cloudflare would |
+| `npm run preview` | Builds and serves `out/` and the `/u/*` Worker as Cloudflare would (the closest thing to the live site) |
 | `npm run deploy` | Builds and publishes to Cloudflare |
 | `npm run test:db` | Permission tests (needs Docker and `npx supabase db start`) |
+
+## Pages
+
+| Address | What it is | Who can use it |
+|---|---|---|
+| `/app/profile`, `/app/members` | Profile and members list | Signed-in members |
+| `/app/business` | Ask to list a business, edit it, upload a logo | Signed-in members |
+| `/app/admin` | Approve businesses, write blog posts, add events, suspend members | Staff |
+| `/u/<username>` | Opt-in public profile (not indexed by Google) | Anyone with the link |
+| `/blog`, `/blog/<slug>` | Posts written in the admin area | Anyone |
+| `/events` | The Knowvy Luma calendar plus events added in the admin area | Anyone |
+| `/business`, `/business/<slug>` | Approved businesses | Anyone |
+| `/sitemap.xml`, `/robots.txt` | For search engines | Anyone |
+
+The last five rows are built by the Worker (`worker/`) on each request, so a published post or an approved business
+appears at once, with no redeploy. They borrow the built site's stylesheet. Under `npm run dev` the `*.dev.ts` routes
+run the same code. Set `SITE_URL` in `wrangler.jsonc` `vars` to your own domain once it points here, so search
+engines see one address.
+
+**Before deploying new code, apply new database migrations to `knowvy-prod`** (step 1 below), or the new pages fail.
 
 ## Environment variables
 
@@ -35,6 +55,19 @@ Locally, two ignored files keep the environments apart:
 
 The live site is <https://knowvy.tech-workshop.workers.dev>. On a new machine, create `.env.production.local` before
 deploying, or the development project's values get published.
+
+The Worker does not use `NEXT_PUBLIC_*` variables; it reads `SUPABASE_URL` and
+`SUPABASE_PUBLISHABLE_KEY` at runtime:
+
+- `wrangler.jsonc` `vars` holds the **production** (`knowvy-prod`) values (both are public and already shipped in the site's scripts).
+- `.dev.vars` (ignored by git) holds the **development** (`knowvy-dev`) values for local Worker preview:
+
+  ```
+  SUPABASE_URL=https://<dev-ref>.supabase.co
+  SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+  ```
+
+Under `npm run dev` the Worker pages use the values from `.env.local`. Note that `npm run preview` builds static pages using `.env.production.local` while the Worker reads `.dev.vars`.
 
 All three are public and are built into the site, so rebuild after changing them. Leaving the Google client ID empty
 hides sign-in, which is how to keep production closed until launch.
@@ -73,7 +106,10 @@ Create two Supabase projects, one for development and one for production, and do
 ```
 app/                  pages (/login, /app/*, /privacy, /terms)
 components/auth/      Google sign-in and the signed-in guard
+components/profile/   profile page, form, photo and card
+components/admin/     the admin tabs
 lib/supabase.ts       the one browser client
+worker/               server-built pages (blog, events, businesses, public profiles)
 supabase/migrations/  database schema; add new files, never edit applied ones
 supabase/functions/   server code that needs the secret key
 supabase/tests/       who can read and change what

@@ -19,7 +19,8 @@ export default function Page() {
   // Age is asked first, so nothing else is collected from someone under 18.
   if (!adult) {
     return (
-      <div className="space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4">
+        <h1 className="u-display u-d3 mb-8">Your account</h1>
         <p>First, how old are you?</p>
         <div className="flex flex-wrap gap-3">
           <button className="u-btn u-btn-primary" onClick={() => setAdult(true)}>
@@ -35,9 +36,10 @@ export default function Page() {
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-2xl">
+      <h1 className="u-display u-d3 mb-8">Your account</h1>
       <p className="mb-6 text-muted-foreground">Tell the community about yourself. You can change this later.</p>
       <ProfileForm profile={profile} submitLabel="Finish" extra={{ is_adult: true }} onSaved={setProfile} />
-    </>
+    </div>
   );
 }

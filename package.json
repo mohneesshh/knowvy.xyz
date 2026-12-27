@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/fix-export-paths.mjs",
-    "preview": "next build && wrangler dev",
-    "deploy": "next build && wrangler deploy",
+    "preview": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
     "lint": "eslint",
     "test:db": "supabase test db"
   },
@@ -17,6 +17,8 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.17.0",
+    "micromark": "^4.0.3",
+    "micromark-extension-gfm": "^3.0.0",
     "next": "16.2.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",

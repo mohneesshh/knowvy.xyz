@@ -5,7 +5,9 @@
   "project_id": "knowvy",
   "api": {
     // Same as new hosted projects: tables need explicit GRANTs.
-    "auto_expose_new_tables": false
+    "auto_expose_new_tables": false,
+    // Slow down bulk copying on directory queries.
+    "max_rows": 100
   },
   "db": {
     "major_version": 17

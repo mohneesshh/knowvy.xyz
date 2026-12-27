@@ -4,6 +4,7 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import Script from "next/script";
+import { QR_SCRIPT_INTEGRITY, QR_SCRIPT_SRC, rr, textFit, wrap } from "@/lib/canvas";
 
 /* ------------------------------------------------------------------ */
 /*  Color tokens (matching the original poster palette)               */
@@ -49,88 +50,6 @@ const TAGS: [string, string][] = [
   ["COLLABORATE", yellow],
   ["CELEBRATE", red],
 ];
-
-/* ------------------------------------------------------------------ */
-/*  Canvas helper functions                                            */
-/* ------------------------------------------------------------------ */
-function rr(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-  fill: string | null,
-  stroke: string | null = null,
-  lw = 2,
-) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  if (fill) {
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
-  if (stroke) {
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = lw;
-    ctx.stroke();
-  }
-}
-
-function textFit(
-  ctx: CanvasRenderingContext2D,
-  s: string,
-  x: number,
-  y: number,
-  max: number,
-  font: string,
-  color: string,
-  align: CanvasTextAlign = "left",
-) {
-  ctx.font = font;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  let t = s || "";
-  while (t.length && ctx.measureText(t).width > max) t = t.slice(0, -1);
-  if (t !== (s || "") && t.length > 2) t = t.slice(0, -1) + "…";
-  ctx.fillText(t, x, y);
-}
-
-function wrap(
-  ctx: CanvasRenderingContext2D,
-  s: string,
-  x: number,
-  y: number,
-  max: number,
-  lineHeight: number,
-  font: string,
-  color: string,
-  maxLines = 2,
-) {
-  ctx.font = font;
-  ctx.fillStyle = color;
-  ctx.textAlign = "left";
-  let lines: string[] = [];
-  let line = "";
-  for (const word of (s || "").split(/\s+/).filter(Boolean)) {
-    const test = line ? line + " " + word : word;
-    if (ctx.measureText(test).width > max && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = test;
-    }
-  }
-  if (line) lines.push(line);
-  if (lines.length > maxLines) {
-    lines = lines.slice(0, maxLines);
-    let last = lines[maxLines - 1];
-    while (last.length && ctx.measureText(last + "…").width > max)
-      last = last.slice(0, -1);
-    lines[maxLines - 1] = last + "…";
-  }
-  lines.forEach((t, i) => ctx.fillText(t, x, y + i * lineHeight));
-}
 
 function pixel(
   ctx: CanvasRenderingContext2D,
@@ -526,9 +445,8 @@ export function CardMakerPage() {
 
       {/* QRCode.js loaded via next/script */}
       <Script
-        src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
-        // The browser refuses the file if it changes: sign-in tokens live on this site.
-        integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA=="
+        src={QR_SCRIPT_SRC}
+        integrity={QR_SCRIPT_INTEGRITY}
         crossOrigin="anonymous"
         strategy="afterInteractive"
         onLoad={() => {

@@ -12,6 +12,20 @@ const admin = createClient(
 const reply = (status: number, body: object) =>
   Response.json(body, { status, headers: corsHeaders });
 
+/** Deletes every file under `<bucket>/<folder>/` before removing its owning user or org. */
+async function removeFolder(bucket: string, folder: string) {
+  const storage = admin.storage.from(bucket);
+  while (true) {
+    const { data, error } = await storage.list(folder, { limit: 100 });
+    if (error) throw error;
+    if (!data?.length) return;
+    const paths = data.map((file) => `${folder}/${file.name}`);
+    const { error: removeError } = await storage.remove(paths);
+    if (removeError) throw removeError;
+    if (data.length < 100) return;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply(405, { error: "Use POST" });
@@ -29,6 +43,12 @@ Deno.serve(async (req) => {
       return reply(403, { error: "This account is suspended. Contact us to have it deleted." });
     }
 
+    // Staff own blog images, and removing the last admin would lock everyone out.
+    const { data: staff, error: staffError } = await admin
+      .from("staff_roles").select("role").eq("user_id", user.id).maybeSingle();
+    if (staffError) throw staffError;
+    if (staff) return reply(403, { error: "Staff accounts cannot be deleted here. Remove the staff role first." });
+
     // Organisations where the caller is the only person on the team.
     const { data: mine, error: mineError } = await admin
       .from("org_members").select("org_id").eq("user_id", user.id);
@@ -42,7 +62,11 @@ Deno.serve(async (req) => {
       if (count === 0) orphaned.push(org_id);
     }
 
-    // The account goes first: if that fails, nothing else has been removed.
+    // Remove the user's uploaded files first: Supabase refuses to delete a user who owns files.
+    await removeFolder("avatars", user.id);
+    for (const org_id of orphaned) await removeFolder("logos", org_id);
+
+    // The account goes next: if that fails, orphaned organisations have not been removed.
     const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
     if (deleteError) throw deleteError;
 

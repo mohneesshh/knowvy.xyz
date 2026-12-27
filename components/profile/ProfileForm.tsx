@@ -1,15 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { supabase, type Profile } from "@/lib/supabase";
-
-const PERSONAS = [
-  ["student", "Student"],
-  ["developer", "Developer"],
-  ["entrepreneur", "Entrepreneur"],
-  ["business_owner", "Business owner"],
-  ["other", "Other"],
-];
+import { cleanEntries, SectionEditor } from "@/components/profile/SectionEditor";
+import { SECTIONS } from "@/lib/sections";
+import { PERSONAS, supabase, type Profile } from "@/lib/supabase";
 
 const LINKS = [
   ["linkedin_url", "LinkedIn", "https://linkedin.com/in/you"],
@@ -21,16 +15,24 @@ export function ProfileForm({
   profile,
   submitLabel,
   extra,
+  showPublicSwitch = false,
   onSaved,
 }: {
   profile: Profile;
   submitLabel: string;
   /** Saved along with the form, e.g. the age confirmation during onboarding. */
   extra?: Partial<Profile>;
+  showPublicSwitch?: boolean;
   onSaved: (profile: Profile) => void;
 }) {
   const [message, setMessage] = useState<{ text: string; ok?: boolean }>();
   const [saving, setSaving] = useState(false);
+  const [isPublic, setIsPublic] = useState(profile.is_public);
+  const [sections, setSections] = useState({
+    experience: profile.experience,
+    education: profile.education,
+    projects: profile.projects,
+  });
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,22 +46,31 @@ export function ProfileForm({
 
     setSaving(true);
     setMessage(undefined);
+    const payload: Record<string, unknown> = {
+      username: text("username"),
+      full_name: text("full_name") ?? "",
+      headline: text("headline"),
+      city: text("city"),
+      bio: text("bio"),
+      personas,
+      skills,
+      linkedin_url: text("linkedin_url"),
+      github_url: text("github_url"),
+      website_url: text("website_url"),
+      is_listed: form.has("is_listed"),
+      // The profile page also edits the public link and the lists; onboarding stays short.
+      ...(showPublicSwitch
+        ? {
+            is_public: isPublic,
+            ...Object.fromEntries(SECTIONS.map((s) => [s.key, cleanEntries(sections[s.key])])),
+          }
+        : {}),
+      ...extra,
+    };
+
     const { data, error } = await supabase
       .from("profiles")
-      .update({
-        username: text("username"),
-        full_name: text("full_name") ?? "",
-        headline: text("headline"),
-        city: text("city"),
-        bio: text("bio"),
-        personas,
-        skills,
-        linkedin_url: text("linkedin_url"),
-        github_url: text("github_url"),
-        website_url: text("website_url"),
-        is_listed: form.has("is_listed"),
-        ...extra,
-      })
+      .update(payload)
       .eq("id", profile.id)
       .select()
       .single();
@@ -77,7 +88,7 @@ export function ProfileForm({
     onSaved(data);
   }
 
-  const label = "block space-y-1.5 text-sm font-semibold";
+  const label = "flex flex-col gap-1.5 text-sm font-semibold";
 
   return (
     <form onSubmit={save} className="space-y-5">
@@ -92,6 +103,11 @@ export function ProfileForm({
           title="3 to 30 characters: lowercase letters, numbers or _"
           autoComplete="username"
         />
+        {profile.username && (
+          <span className="block text-xs font-normal text-muted-foreground">
+            Changing your username breaks existing links and QR codes pointing to <code>/u/{profile.username}</code>.
+          </span>
+        )}
       </label>
 
       <label className={label}>
@@ -131,6 +147,16 @@ export function ProfileForm({
         <textarea name="bio" className="u-field font-normal" rows={4} maxLength={1000} defaultValue={profile.bio ?? ""} />
       </label>
 
+      {showPublicSwitch &&
+        SECTIONS.map((section) => (
+          <SectionEditor
+            key={section.key}
+            section={section}
+            entries={sections[section.key]}
+            onChange={(entries) => setSections((all) => ({ ...all, [section.key]: entries }))}
+          />
+        ))}
+
       {LINKS.map(([name, title, placeholder]) => (
         <label key={name} className={label}>
           {title}
@@ -146,12 +172,46 @@ export function ProfileForm({
         </label>
       ))}
 
-      <label className="flex items-start gap-2.5 text-sm">
-        <input type="checkbox" name="is_listed" defaultChecked={profile.is_listed} className="mt-1" />
-        <span>
-          List me in the member directory, so signed-in members can see my profile and links. My email is never shown.
-        </span>
-      </label>
+      <div className="space-y-4 rounded-2xl border border-border bg-surface p-5">
+        <label className="flex items-start gap-2.5 text-sm">
+          <input type="checkbox" name="is_listed" defaultChecked={profile.is_listed || !profile.username} className="mt-1" />
+          <span>
+            <strong className="block font-semibold">List me in the users page</strong>
+            <span className="text-muted-foreground">
+              Signed-in members can see my profile and links. My email is never shown.
+            </span>
+          </span>
+        </label>
+
+        {showPublicSwitch && (
+          <div className="flex items-start justify-between gap-4 border-t border-border pt-4 text-sm">
+            <div>
+              <strong className="block font-semibold">Public profile link</strong>
+              <span className="text-muted-foreground">
+                Off by default. Anyone with <code>/u/{profile.username || "username"}</code> can view your name, photo,
+                headline, bio, city, roles, skills, experience, education, projects and links (never email). Not indexed by
+                Google.
+              </span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isPublic}
+              aria-label="Public profile link"
+              onClick={() => setIsPublic((v) => !v)}
+              className={`relative mt-0.5 inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${
+                isPublic ? "border-brand bg-brand" : "border-border-strong bg-surface-2"
+              }`}
+            >
+              <span
+                className={`inline-block size-5 rounded-full bg-background shadow transition-transform ${
+                  isPublic ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+        )}
+      </div>
 
       <button type="submit" disabled={saving} className="u-btn u-btn-primary disabled:opacity-60">
         {saving ? "Saving…" : submitLabel}

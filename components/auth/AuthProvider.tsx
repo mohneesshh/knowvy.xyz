@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { afterSignOut, supabase, type Profile } from "@/lib/supabase";
 
@@ -18,14 +18,16 @@ export function useAuth() {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const hadSession = useRef(false);
   const [userId, setUserId] = useState<string | null>(); // undefined = still checking
   const [profile, setProfile] = useState<Profile | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
-      setUserId(session?.user.id ?? null),
-    );
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) hadSession.current = true;
+      setUserId(session?.user.id ?? null);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -48,9 +50,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     // A full page load: it drops everything held in memory, and #fragments work with CSS :target.
-    if (userId === null) window.location.replace(afterSignOut.url);
-    else if (ready && !onboarded && !onOnboarding) router.replace("/app/onboarding");
-    else if (onboarded && onOnboarding) router.replace("/app/profile");
+    if (userId === null) {
+      if (hadSession.current) {
+        window.location.replace(afterSignOut.url);
+      } else {
+        const dest = `${window.location.pathname}${window.location.search}`;
+        window.location.replace(
+          dest && dest !== "/app/onboarding" ? `/login?next=${encodeURIComponent(dest)}` : "/login",
+        );
+      }
+    } else if (ready && !onboarded && !onOnboarding) {
+      router.replace("/app/onboarding");
+    } else if (onboarded && onOnboarding) {
+      router.replace("/app/profile");
+    }
   }, [userId, ready, onboarded, onOnboarding, router]);
 
   if (userId && failed) {

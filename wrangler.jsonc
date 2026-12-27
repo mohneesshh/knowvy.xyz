@@ -1,9 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "knowvy",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./out",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    // Only these run the Worker; static pages bypass Worker request limits.
+    "run_worker_first": ["/u/*", "/blog", "/blog/*", "/events", "/events/*", "/business", "/business/*", "/sitemap.xml", "/robots.txt"]
+  },
+  // Public values for the Worker (knowvy-prod). Local preview overrides these via .dev.vars (knowvy-dev).
+  "vars": {
+    "SUPABASE_URL": "https://snhyrjiakpooozjxcjfk.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_DcyMZmlek7T4t7HUgZsbyQ_9Bb01Xxk"
   }
 }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
-import { supabase } from "@/lib/supabase";
+import { safeNextPath, supabase } from "@/lib/supabase";
 
 declare const google: {
   accounts: {
@@ -23,8 +23,9 @@ export function GoogleSignIn() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) router.replace("/app/profile");
+      if (session) router.replace(next);
     });
     return () => {
       data.subscription.unsubscribe();
