@@ -53,6 +53,8 @@ interface PageOptions {
   type?: "website" | "article" | "profile";
   jsonLd?: object;
   noindex?: boolean;
+  /** Optional API origin for a browser-side request. Otherwise connections are blocked. */
+  connectOrigin?: string;
   /** Seconds a browser may reuse the page. */
   maxAge?: number;
 }
@@ -129,7 +131,8 @@ ${options.body}
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Content-Security-Policy":
-      "default-src 'none'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      "default-src 'none'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" +
+      (options.connectOrigin ? `; connect-src ${options.connectOrigin}` : ""),
     "Cache-Control": options.maxAge ? `public, max-age=${options.maxAge}` : "no-store",
   };
   if (options.noindex) headers["X-Robots-Tag"] = "noindex, nofollow";

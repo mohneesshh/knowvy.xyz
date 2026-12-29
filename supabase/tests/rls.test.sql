@@ -3,7 +3,7 @@ begin;
 -- Storage v1.112+ blocks direct SQL deletes unless this session flag is set (rolled back at end).
 set local storage.allow_delete_query = 'true';
 create extension if not exists pgtap with schema extensions;
-select plan(79);
+select plan(87);
 
 -- Act as a signed-in user, or as a visitor. Ends with "reset role".
 create function pg_temp.login(uid uuid) returns void language sql as $$
@@ -189,11 +189,24 @@ select throws_ok($$insert into public.posts (slug, title, author_name) values ('
 reset role;
 select pg_temp.login('00000000-0000-0000-0000-0000000000c3');
 select lives_ok($$insert into public.posts (slug, title, author_name) values ('first-post', 'First', 'Admin')$$,
-  'staff can write posts');
+  'admins can write posts');
 select throws_ok($$insert into public.posts (slug, title, author_name) values ('Bad Slug/x', 'Bad', 'Admin')$$,
   '23514', null, 'slug must be URL safe');
 select pg_temp.visitor();
 select is((select count(*) from public.posts), 0::bigint, 'drafts are hidden');
+select throws_ok($$insert into public.posts (slug, title, author_name) values ('visit', 'Visit', 'Visitor')$$,
+  '42501', null, 'visitors cannot write posts');
+
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d4', 'editor@test.local');
+insert into public.staff_roles values ('00000000-0000-0000-0000-0000000000d4', 'editor');
+select pg_temp.login('00000000-0000-0000-0000-0000000000d4');
+select is((select count(*) from public.posts), 0::bigint, 'editors cannot read drafts');
+select throws_ok($$insert into public.posts (slug, title, author_name) values ('edit', 'Edit', 'Editor')$$,
+  '42501', null, 'editors cannot write posts');
+select is(pg_temp.affected($$update public.posts set status = 'published'$$), 0::bigint, 'editors cannot publish drafts');
+select throws_ok($$insert into storage.objects (bucket_id, name, owner, metadata)
+  values ('media', 'editor-cover', auth.uid(), '{}')$$, '42501', null, 'editors cannot upload blog images');
 
 -- Profile lists
 reset role;
@@ -237,13 +250,17 @@ select throws_ok($$insert into storage.objects (bucket_id, name, owner, metadata
   values ('logos', current_setting('test.org') || '/logo', auth.uid(), '{}')$$, '42501', null, 'others cannot upload it');
 select pg_temp.login('00000000-0000-0000-0000-0000000000c3');
 select lives_ok($$insert into storage.objects (bucket_id, name, owner, metadata)
-  values ('media', 'cover', auth.uid(), '{}')$$, 'staff can upload blog images');
+  values ('media', 'cover', auth.uid(), '{}')$$, 'admins can upload blog images');
 
 -- Publishing
-select lives_ok($$update public.posts set status = 'published' where slug = 'first-post'$$, 'staff can publish');
+select lives_ok($$update public.posts set status = 'published' where slug = 'first-post'$$, 'admins can publish');
 select pg_temp.visitor();
 select is((select count(*) from public.posts where published_at is not null), 1::bigint,
   'a published post is public and dated');
+select pg_temp.login('00000000-0000-0000-0000-0000000000d4');
+select is((select count(*) from public.posts), 1::bigint, 'editors can read published posts');
+select is(pg_temp.affected($$update public.posts set title = 'changed'$$), 0::bigint, 'editors cannot edit published posts');
+select is(pg_temp.affected($$delete from public.posts$$), 0::bigint, 'editors cannot delete published posts');
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
 select is(pg_temp.affected($$update public.posts set title = 'hacked'$$), 0::bigint, 'members cannot edit posts');
 

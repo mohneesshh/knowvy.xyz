@@ -25,10 +25,14 @@ type Row = Omit<Post, "tags"> & { id: string; tags: string[] };
 
 const field = "flex flex-col gap-1.5 text-sm font-semibold";
 
-export function Posts() {
+export function Posts({ startWriting = false }: { startWriting?: boolean }) {
   const { profile } = useAuth();
+  const blank: Post = {
+    slug: "", title: "", excerpt: "", body_md: "", cover_url: "", meta_title: "",
+    meta_description: "", tags: "", author_name: profile.full_name, status: "draft",
+  };
   const [rows, setRows] = useState<Row[]>([]);
-  const [post, setPost] = useState<Post>();
+  const [post, setPost] = useState<Post | undefined>(startWriting ? blank : undefined);
   const [preview, setPreview] = useState(false);
   const [message, setMessage] = useState("");
   const [version, setVersion] = useState(0);
@@ -47,11 +51,6 @@ export function Posts() {
       active = false;
     };
   }, [version]);
-
-  const blank: Post = {
-    slug: "", title: "", excerpt: "", body_md: "", cover_url: "", meta_title: "",
-    meta_description: "", tags: "", author_name: profile.full_name, status: "draft",
-  };
 
   function open(row?: Row) {
     setMessage("");

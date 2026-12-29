@@ -37,7 +37,8 @@ Unchanged rule: **the database decides who can read and write**; hidden buttons 
 | Blog, events, businesses, shared profiles | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Users page, edit own profile, request a business | – | ✓ | ✓ | ✓ | ✓ |
 | Edit a business | – | – | own | – | ✓ |
-| Blog and external events | – | – | – | ✓ | ✓ |
+| Manage external events | – | – | – | ✓ | ✓ |
+| Write and manage blog posts | – | – | – | – | ✓ |
 | Approve businesses, suspend members | – | – | – | – | ✓ |
 
 ## 4. Phases (I stop after each for your review)

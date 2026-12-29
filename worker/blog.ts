@@ -51,7 +51,15 @@ export async function blogIndex(env: Env, request: Request): Promise<Response> {
     description: "Guides on hackathons, internships, careers and building things, from the Knowvy community.",
     path: tag ? `/blog?tag=${encodeURIComponent(tag)}` : "/blog",
     maxAge: 60,
-    body: `${heading(tag ? `Blog: ${tag}` : "Blog", "Guides on hackathons, internships, careers and building things.")}
+    connectOrigin: new URL(env.SUPABASE_URL!).origin,
+    body: `<div class="flex flex-wrap items-center justify-between gap-x-4">
+        <div>${heading(tag ? `Blog: ${tag}` : "Blog", "Guides on hackathons, internships, careers and building things.")}</div>
+        <div id="blog-actions" hidden class="mb-8">
+          <a href="/app/admin?write=post" class="u-btn u-btn-primary">Write a post</a>
+        </div>
+      </div>
+      <script defer src="/supabase.js"></script>
+      <script defer src="/blog-admin.js" data-url="${esc(env.SUPABASE_URL)}" data-key="${esc(env.SUPABASE_PUBLISHABLE_KEY)}"></script>
       ${posts.length ? `<div class="grid gap-5 sm:grid-cols-2">${list}</div>` : `<p class="u-card p-8 text-center text-sm text-muted-foreground">No posts yet. Check back soon.</p>`}`,
   });
 }

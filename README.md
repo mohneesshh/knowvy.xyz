@@ -24,9 +24,9 @@ npm run dev                  # http://localhost:3000
 |---|---|---|
 | `/app/profile`, `/app/members` | Profile and members list | Signed-in members |
 | `/app/business` | Ask to list a business, edit it, upload a logo | Signed-in members |
-| `/app/admin` | Approve businesses, write blog posts, add events, suspend members | Staff |
+| `/app/admin` | Manage events, businesses, blog posts and members | Admins; editors can manage events only |
 | `/u/<username>` | Opt-in public profile (not indexed by Google) | Anyone with the link |
-| `/blog`, `/blog/<slug>` | Posts written in the admin area | Anyone |
+| `/blog`, `/blog/<slug>` | Read published posts; admins can select **Write a post** on `/blog` | Anyone can read; only admins can write or see drafts |
 | `/events` | The Knowvy Luma calendar plus events added in the admin area | Anyone |
 | `/business`, `/business/<slug>` | Approved businesses | Anyone |
 | `/sitemap.xml`, `/robots.txt` | For search engines | Anyone |

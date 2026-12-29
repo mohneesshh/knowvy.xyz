@@ -10,7 +10,7 @@ import { staffRole } from "@/lib/supabase";
 
 const TABS = [
   { name: "Businesses", component: Businesses, adminOnly: true },
-  { name: "Blog posts", component: Posts, adminOnly: false },
+  { name: "Blog posts", component: Posts, adminOnly: true },
   { name: "Events", component: Events, adminOnly: false },
   { name: "Members", component: Members, adminOnly: true },
 ];
@@ -20,6 +20,8 @@ export default function Page() {
   const { profile } = useAuth();
   const [role, setRole] = useState<"editor" | "admin" | null>();
   const [tab, setTab] = useState<string>();
+  // AuthProvider mounts this page only after it has loaded the signed-in profile.
+  const [writePost] = useState(() => new URLSearchParams(window.location.search).get("write") === "post");
 
   useEffect(() => {
     staffRole(profile.id).then(setRole);
@@ -29,7 +31,7 @@ export default function Page() {
   if (!role) return <p className="u-card p-6 text-sm">This page is for Knowvy staff.</p>;
 
   const tabs = TABS.filter((t) => role === "admin" || !t.adminOnly);
-  const current = tabs.find((t) => t.name === tab) ?? tabs[0];
+  const current = tabs.find((t) => tab ? t.name === tab : writePost && t.component === Posts) ?? tabs[0];
 
   return (
     <div className="space-y-6">
@@ -48,7 +50,7 @@ export default function Page() {
           </button>
         ))}
       </div>
-      <current.component />
+      {current.component === Posts ? <Posts startWriting={writePost && !tab} /> : <current.component />}
     </div>
   );
 }
