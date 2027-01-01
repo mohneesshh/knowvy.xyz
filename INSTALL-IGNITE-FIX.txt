@@ -1,0 +1,12 @@
+IGNITE FIX PATCH
+
+Extract this ZIP into the root of your knowvy-ignite-work project and choose overwrite/merge.
+It updates these files:
+- components/ignite/Footer.tsx
+- components/ignite/SocialAndContact.tsx
+- components/ignite/PartnersSection.tsx
+- components/ignite/VisualForgeSymbol.tsx
+- public/assets/* (all original logo and AI Studio image assets)
+
+The files use the current project import path ../data-ignite/eventData.
+After extraction, run npm run build.

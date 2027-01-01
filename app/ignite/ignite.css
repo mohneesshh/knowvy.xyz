@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #eef3ff;
+    color: #111216;
+    font-family: var(--font-sans);
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #eef3ff;
+    color: #111216;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid #3b66f5;
+    outline-offset: 3px;
+  }
+}
+
+.halftone-dots-fallback {
+  background-image: radial-gradient(#3b66f5 1.25px, transparent 1.25px);
+  background-size: 16px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
