@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
-import { toPng } from "html-to-image";
 import QRCode from "qrcode";
 import { motion } from "framer-motion";
 import {
@@ -74,12 +73,11 @@ export function DigitalCardGenerator() {
     "idle" | "copied" | "shared" | "error"
   >("idle");
   const [statusMessage, setStatusMessage] = useState<string>("");
-  const flatCardRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(EVENT_INFO.urls.eventPage, {
+    QRCode.toDataURL(EVENT_INFO.urls.knowvyLinktree, {
       width: 240,
       margin: 1,
       errorCorrectionLevel: "M",
@@ -235,30 +233,9 @@ export function DigitalCardGenerator() {
     setStatusMessage("");
 
     try {
-      let dataUrl: string | null = null;
-
-      if (previewMode === "flat" && flatCardRef.current) {
-        try {
-          dataUrl = await toPng(flatCardRef.current, {
-            pixelRatio: 3,
-            cacheBust: false,
-            backgroundColor: "#FFFFFF",
-          });
-        } catch {
-          dataUrl = await toPng(flatCardRef.current, {
-            pixelRatio: 3,
-            cacheBust: false,
-            skipFonts: true,
-            backgroundColor: "#FFFFFF",
-          });
-        }
-      }
-
-      if (!dataUrl) {
-        const exportCanvas = document.createElement("canvas");
-        await drawBadgeFrontCanvas(exportCanvas, badgeParams);
-        dataUrl = exportCanvas.toDataURL("image/png");
-      }
+      const exportCanvas = document.createElement("canvas");
+      await drawBadgeFrontCanvas(exportCanvas, badgeParams, 2);
+      const dataUrl = exportCanvas.toDataURL("image/png");
 
       const link = document.createElement("a");
       link.download = buildCardDownloadFilename(form.name, form.role);
@@ -350,7 +327,6 @@ export function DigitalCardGenerator() {
   const flatFallbackNode = (
     <div className="flex justify-center py-4">
       <BadgeFlatCard
-        ref={flatCardRef}
         name={displayName}
         isPlaceholderName={!form.name.trim()}
         bannerLabel={selectedRoleMeta.bannerLabel}

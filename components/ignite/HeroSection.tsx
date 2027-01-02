@@ -172,7 +172,7 @@ export function HeroSection() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
       >
-        <HeroAiArtwork3D onContextLost={() => {}} />
+        <HeroAiArtwork3D onContextLost={() => { }} />
       </div>
 
       {/* Mobile readability overlay */}
@@ -213,18 +213,12 @@ export function HeroSection() {
             {/* Heading */}
             <div className="mt-7">
               <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#111216]/70">
-                Bhopal, India · Global AI Community · Partner: Microsoft
+                Bhopal, India ·Knowvy Technologies · Global AI Community
               </p>
 
               <h1 className="mt-2.5 font-display text-[clamp(2rem,3.8vw,3.7rem)] font-bold leading-[1.03] tracking-[-0.035em] text-[#111216]">
                 <span className="block">IGNITE //localhost</span>
-
-                <span className="mt-1 inline-flex items-center gap-3">
-                  <span>Bhopal</span>
-                  <span className="inline-flex shrink-0 items-center justify-center rounded-lg border-[1.75px] border-[#111216] px-2.5 py-0.5 font-mono text-[0.46em] font-semibold leading-none tracking-tight text-[#111216]">
-                    27
-                  </span>
-                </span>
+                <span className="mt-1 block">Bhopal</span>
               </h1>
 
               <p
@@ -236,7 +230,7 @@ export function HeroSection() {
             </div>
 
             {/* Event information */}
-            <div className="mt-8 grid max-w-lg grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+            <div className="mt-8 grid max-w-xl grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
               <div className="flex items-center gap-3">
                 <CalendarEventIcon />
                 <span className="text-sm font-semibold tabular-nums text-[#111216]">
@@ -261,7 +255,7 @@ export function HeroSection() {
               <div className="flex items-center gap-3">
                 <VenueEventIcon />
                 <span className="text-sm font-semibold text-[#111216]">
-                  In-person · Knowvy Tech
+                  In-person · Knowvy Technologies
                 </span>
               </div>
             </div>

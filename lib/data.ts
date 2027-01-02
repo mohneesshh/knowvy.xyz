@@ -25,7 +25,7 @@ export interface KEvent {
 
 export const FEATURED_EVENTS: KEvent[] = [
   {
-    title: "Microsoft Build Bhopal",
+    title: "Microsoft ignite Bhopal",
     slug: "ms-build-bhopal",
     type: "devday",
     date: "May 2025",

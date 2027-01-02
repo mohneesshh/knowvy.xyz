@@ -18,6 +18,7 @@ export const EVENT_INFO = {
     register: 'https://globalai.community/e/rvsvjehe/register',
     callForSpeakers: 'https://globalai.community/e/rvsvjehe/call-for-speakers',
     eventPage: 'https://globalai.community/e/rvsvjehe',
+    knowvyLinktree: 'https://linktr.ee/knowvy',
     googleMaps:
       'https://www.google.com/maps/dir/?api=1&destination=23.4839759,77.3928507',
   },
@@ -110,9 +111,9 @@ export const EVENT_PARTNERS: readonly EventPartnerItem[] = [
     name: 'Knowvy Technologies',
     category: 'Community Partner',
     url: 'https://linkedin.com/company/knowvy',
-    logoSrc: '/assets/aistudio/image_23e0d942.png',
+    logoSrc: '/assets/kn-logo.png',
     logoAlt: 'Knowvy Technologies official logo',
-    surface: 'dark',
+    surface: 'light',
   },
   {
     id: 'visualforge',

@@ -25,7 +25,7 @@ export function Navbar() {
           href="#home"
           className="font-display text-xs font-extrabold tracking-tight text-[#111216] min-[360px]:text-sm sm:text-base whitespace-nowrap shrink-0"
         >
-          IGNITE //localhost — BHOPAL
+          IGNITE //localhost: BHOPAL
         </a>
 
         {/* Zone 2: Minimal single-line text links */}

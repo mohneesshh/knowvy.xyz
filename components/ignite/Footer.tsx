@@ -78,7 +78,7 @@ export function Footer() {
             </a>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#111216]/75">
               Organised locally by Knowvy Technologies in association with Global
-              AI Community. Global Partner: Microsoft.
+              AI Community & Microsoft.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -192,7 +192,7 @@ export function Footer() {
 
             <div>
               <h3 className="font-display text-sm font-bold text-[#111216]">
-                Knowvy Tech
+                Knowvy Technologies
               </h3>
               <ul className="mt-4 space-y-2.5 text-sm text-[#111216]/75">
                 {KNOWVY_SOCIALS.map((item) => (

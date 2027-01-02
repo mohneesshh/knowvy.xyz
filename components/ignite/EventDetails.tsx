@@ -46,11 +46,10 @@ export function EventDetails() {
                     role="tab"
                     aria-selected={activeTab === 'schedule'}
                     onClick={() => setActiveTab('schedule')}
-                    className={`min-h-[40px] rounded-full px-3 min-[375px]:px-4 py-1.5 text-xs font-bold tracking-wide transition-colors whitespace-nowrap ${
-                      activeTab === 'schedule'
+                    className={`min-h-[40px] rounded-full px-3 min-[375px]:px-4 py-1.5 text-xs font-bold tracking-wide transition-colors whitespace-nowrap ${activeTab === 'schedule'
                         ? 'bg-[#111216] text-white'
                         : 'text-[#111216]/70 hover:text-[#111216]'
-                    }`}
+                      }`}
                   >
                     Schedule
                   </button>
@@ -59,11 +58,10 @@ export function EventDetails() {
                     role="tab"
                     aria-selected={activeTab === 'venue'}
                     onClick={() => setActiveTab('venue')}
-                    className={`min-h-[40px] rounded-full px-3 min-[375px]:px-4 py-1.5 text-xs font-bold tracking-wide transition-colors whitespace-nowrap ${
-                      activeTab === 'venue'
+                    className={`min-h-[40px] rounded-full px-3 min-[375px]:px-4 py-1.5 text-xs font-bold tracking-wide transition-colors whitespace-nowrap ${activeTab === 'venue'
                         ? 'bg-[#111216] text-white'
                         : 'text-[#111216]/70 hover:text-[#111216]'
-                    }`}
+                      }`}
                   >
                     Venue &amp; Entry
                   </button>
@@ -121,22 +119,20 @@ export function EventDetails() {
                             className="group flex min-h-[44px] flex-col items-center justify-center gap-1 py-1 focus-visible:rounded-lg"
                           >
                             <span
-                              className={`text-[10px] min-[375px]:text-[11px] font-medium transition-colors ${
-                                isSelected
+                              className={`text-[10px] min-[375px]:text-[11px] font-medium transition-colors ${isSelected
                                   ? 'font-bold text-[#111216]'
                                   : 'text-[#111216]/60 group-hover:text-[#111216]'
-                              }`}
+                                }`}
                             >
                               {day.weekday}
                             </span>
                             <span
-                              className={`flex h-8 w-8 min-[375px]:h-9 min-[375px]:w-9 items-center justify-center rounded-full font-display text-xs min-[375px]:text-sm font-bold tabular-nums transition-all ${
-                                isSelected
+                              className={`flex h-8 w-8 min-[375px]:h-9 min-[375px]:w-9 items-center justify-center rounded-full font-display text-xs min-[375px]:text-sm font-bold tabular-nums transition-all ${isSelected
                                   ? 'bg-[#3B66F5] text-white shadow-[0_8px_18px_-6px_rgba(59,102,245,0.65)]'
                                   : day.isEventDay
                                     ? 'border border-[#3B66F5]/55 bg-white text-[#3B66F5]'
                                     : 'text-[#111216]/80 group-hover:bg-white group-hover:text-[#3B66F5]'
-                              }`}
+                                }`}
                             >
                               {day.dayNum}
                             </span>
@@ -198,7 +194,7 @@ export function EventDetails() {
                       {EVENT_INFO.address}
                     </p>
                     <p className="mt-2.5 font-mono text-xs text-[#111216]/65 tabular-nums">
-                      23.4839759Â° N, 77.3928507Â° E · In-person
+                      23.4839759° N, 77.3928507° E · In-person
                     </p>
                   </div>
 
@@ -249,13 +245,13 @@ export function EventDetails() {
               <strong className="font-semibold text-[#111216]">
                 IGNITE //localhost – Bhopal 2027
               </strong>{' '}
-              is an in-person Global AI Community gathering hosted locally by{' '}
+              is an in-person workshop and Community gathering hosted locally by{' '}
               <strong className="font-semibold text-[#111216]">
                 Knowvy Technologies
               </strong>{' '}
               with{' '}
               <strong className="font-semibold text-[#111216]">
-                Microsoft
+                Global AI Community
               </strong>{' '}
               as Global Partner.
             </p>

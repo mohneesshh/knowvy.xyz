@@ -420,7 +420,7 @@ export default function BadgeScene3D({ badgeParams, onContextLost }: BadgeScene3
       className="relative flex w-full flex-col"
     >
       <div
-        aria-label="Interactive 3D conference ID badge hanging from an Ignite lanyard. Drag to rotate."
+        aria-label="Interactive 3D conference ID badge hanging from a Microsoft Ignite //localhost Bhopal lanyard. Drag to rotate."
         className="h-[420px] w-full cursor-grab active:cursor-grabbing sm:h-[500px]"
         style={{ touchAction: 'pan-y' }}
         onPointerDown={(e) => {
@@ -547,7 +547,7 @@ export default function BadgeScene3D({ badgeParams, onContextLost }: BadgeScene3
       {/* Crisp Pill Controls Strip */}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#111216]/8 pt-3.5">
         <span className="font-mono text-[11px] font-medium text-[#111216]/65">
-          Drag badge to rotate 360Â°
+          Drag badge to rotate 360°
         </span>
 
         <div className="flex flex-wrap items-center gap-2">

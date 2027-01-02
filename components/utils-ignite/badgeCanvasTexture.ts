@@ -1,4 +1,4 @@
-﻿import QRCode from 'qrcode';
+import QRCode from 'qrcode';
 import { EVENT_INFO } from '../data-ignite/eventData';
 import { BadgeTemplateId } from './cardGenerator';
 
@@ -70,6 +70,7 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
 export async function drawBadgeFrontCanvas(
   canvas: HTMLCanvasElement,
   params: BadgeRenderParams,
+  pixelRatio = 1,
 ): Promise<void> {
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     try {
@@ -81,11 +82,15 @@ export async function drawBadgeFrontCanvas(
 
   const W = 760;
   const H = 1180;
-  if (canvas.width !== W) canvas.width = W;
-  if (canvas.height !== H) canvas.height = H;
+  const scale = Math.max(1, pixelRatio);
+  const targetW = Math.round(W * scale);
+  const targetH = Math.round(H * scale);
+  if (canvas.width !== targetW) canvas.width = targetW;
+  if (canvas.height !== targetH) canvas.height = targetH;
 
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
   const template = params.badgeTemplate;
 
@@ -136,22 +141,38 @@ export async function drawBadgeFrontCanvas(
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  // 3. Top Header: IGNITE //localhost | Bhopal 2027
+  // 3. Top Header: Microsoft Ignite //localhost Bhopal
   ctx.textBaseline = 'middle';
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#111216';
+  const headerPrefix = 'Microsoft Ignite ';
+  const headerMid = '//localhost ';
+  const headerSuffix = 'Bhopal';
   ctx.font = '800 30px "Outfit", sans-serif';
-  ctx.fillText('IGNITE //localhost', W / 2 + 56, 94);
-
-  ctx.fillStyle = 'rgba(17, 18, 22, 0.25)';
-  ctx.fillRect(W / 2 + 72, 70, 2.5, 48);
+  const prefixW = ctx.measureText(headerPrefix).width;
+  ctx.font = '700 28px "JetBrains Mono", monospace';
+  const midW = ctx.measureText(headerMid).width;
+  ctx.font = '800 30px "Outfit", sans-serif';
+  const suffixW = ctx.measureText(headerSuffix).width;
+  let headerCursorX = (W - (prefixW + midW + suffixW)) / 2;
 
   ctx.textAlign = 'left';
+  ctx.fillStyle = '#111216';
+  ctx.font = '800 30px "Outfit", sans-serif';
+  ctx.fillText(headerPrefix, headerCursorX, 82);
+  headerCursorX += prefixW;
+
   ctx.fillStyle = '#3B66F5';
-  ctx.font = '700 25px "Outfit", sans-serif';
-  ctx.fillText('Bhopal', W / 2 + 88, 83);
-  ctx.font = '800 24px "JetBrains Mono", monospace';
-  ctx.fillText('2027', W / 2 + 88, 109);
+  ctx.font = '700 28px "JetBrains Mono", monospace';
+  ctx.fillText(headerMid, headerCursorX, 82);
+  headerCursorX += midW;
+
+  ctx.fillStyle = '#111216';
+  ctx.font = '800 30px "Outfit", sans-serif';
+  ctx.fillText(headerSuffix, headerCursorX, 82);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#3B66F5';
+  ctx.font = '700 18px "JetBrains Mono", monospace';
+  ctx.fillText('2027', W / 2, 118);
 
   // 4. Portrait Photo Container (rounded frame, object-fit cover, original photo preserved)
   const photoSize = 264;
@@ -236,7 +257,7 @@ export async function drawBadgeFrontCanvas(
   if (socialItems.length > 0) {
     ctx.fillStyle = '#334155';
     ctx.font = '600 16px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(socialItems.join('  Â·  '), W / 2, afterNameY + 30);
+    ctx.fillText(socialItems.join('  ·  '), W / 2, afterNameY + 30, W - 96);
   }
 
   // 7. Scannable QR Code (bottom-right) + Compact Event Metadata (bottom-left)
@@ -247,7 +268,7 @@ export async function drawBadgeFrontCanvas(
 
   try {
     const qrCanvas = document.createElement('canvas');
-    await QRCode.toCanvas(qrCanvas, EVENT_INFO.urls.eventPage, {
+    await QRCode.toCanvas(qrCanvas, EVENT_INFO.urls.knowvyLinktree, {
       width: qrSize,
       margin: 1,
       errorCorrectionLevel: 'M',
@@ -268,10 +289,10 @@ export async function drawBadgeFrontCanvas(
   ctx.textAlign = 'left';
   ctx.fillStyle = '#111216';
   ctx.font = '700 16px "JetBrains Mono", monospace';
-  ctx.fillText('IN-PERSON Â· BHOPAL, INDIA', 46, qrY + qrSize - 34);
+  ctx.fillText('IN-PERSON · BHOPAL, INDIA', 46, qrY + qrSize - 34);
   ctx.fillStyle = '#475569';
   ctx.font = '500 14px "JetBrains Mono", monospace';
-  ctx.fillText('globalai.community/e/rvsvjehe', 46, qrY + qrSize - 8);
+  ctx.fillText('linktr.ee/knowvy', 46, qrY + qrSize - 8);
 
   // 8. Compact Date & Venue Panel
   drawRoundedRectPath(ctx, 42, footerTop, W - 84, 152, 24);
@@ -281,15 +302,15 @@ export async function drawBadgeFrontCanvas(
   ctx.textAlign = 'left';
   ctx.fillStyle = '#A5B8FC';
   ctx.font = '700 14px "JetBrains Mono", monospace';
-  ctx.fillText('SUNDAY Â· 17 JANUARY 2027', 70, footerTop + 38);
+  ctx.fillText('SUNDAY · 17 JANUARY 2027', 70, footerTop + 38);
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 26px "Outfit", sans-serif';
-  ctx.fillText('12:00 PM â€“ 4:00 PM IST', 70, footerTop + 76);
+  ctx.fillText('12:00 PM – 4:00 PM IST', 70, footerTop + 76);
 
   ctx.fillStyle = '#DCE5FE';
   ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('Sheryians HQ Â· Indrapuri, Bhopal', 70, footerTop + 114);
+  ctx.fillText('Sheryians HQ, Bhopal', 70, footerTop + 114);
 
   // Electric blue accent pill on right
   drawRoundedRectPath(ctx, W - 186, footerTop + 34, 118, 84, 18);
@@ -302,10 +323,12 @@ export async function drawBadgeFrontCanvas(
   ctx.font = '700 13px "JetBrains Mono", monospace';
   ctx.fillText('JAN 2027', W - 127, footerTop + 98);
 
-  // 9. Bottom Knowvy Â· Global AI Community Â· Microsoft Strip
-  const stripY = H - 72;
+  // 9. Bottom Knowvy · Global AI Community · Sheryians Logos Strip
+  const stripH = 84;
+  const stripY = H - stripH;
+  const stripCenterY = stripY + stripH / 2;
   ctx.fillStyle = '#F7F9FF';
-  ctx.fillRect(0, stripY, W, 72);
+  ctx.fillRect(0, stripY, W, stripH);
   ctx.strokeStyle = '#E6ECFC';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -313,14 +336,68 @@ export async function drawBadgeFrontCanvas(
   ctx.lineTo(W, stripY);
   ctx.stroke();
 
-  ctx.fillStyle = '#111216';
-  ctx.textAlign = 'center';
-  ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(
-    'Knowvy Technologies  Â·  Global AI Community  Â·  Partner: Microsoft',
-    W / 2,
-    stripY + 36,
-  );
+  const [knowvyImg, gaicImg, sheryiansImg] = await Promise.all([
+    loadImageElement('/assets/kn-logo.png').catch(() => null),
+    loadImageElement('/assets/global-ai-community-logo.svg').catch(() => null),
+    loadImageElement('/assets/sheryians-logo-dark.png').catch(() => null),
+  ]);
+
+  const knowvyH = 44;
+  const knowvyW = knowvyImg && knowvyImg.height > 0
+    ? (knowvyImg.width / knowvyImg.height) * knowvyH
+    : 132;
+  const gaicH = 40;
+  const gaicW = gaicImg && gaicImg.height > 0
+    ? (gaicImg.width / gaicImg.height) * gaicH
+    : 157;
+  const sheryiansH = 42;
+  const sheryiansW = sheryiansImg && sheryiansImg.height > 0
+    ? (sheryiansImg.width / sheryiansImg.height) * sheryiansH
+    : 186;
+
+  const divGap = 28;
+  const footerTotalW = knowvyW + divGap * 2 + 1.5 + gaicW + divGap * 2 + 1.5 + sheryiansW;
+  let fx = (W - footerTotalW) / 2;
+
+  if (knowvyImg) {
+    ctx.drawImage(knowvyImg, fx, stripCenterY - knowvyH / 2, knowvyW, knowvyH);
+  } else {
+    ctx.fillStyle = '#111216';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 18px "Outfit", sans-serif';
+    ctx.fillText('Knowvy', fx, stripCenterY);
+  }
+  fx += knowvyW + divGap;
+
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillRect(fx, stripCenterY - 18, 1.5, 36);
+  fx += 1.5 + divGap;
+
+  if (gaicImg) {
+    ctx.drawImage(gaicImg, fx, stripCenterY - gaicH / 2, gaicW, gaicH);
+  } else {
+    ctx.fillStyle = '#111216';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 16px "Outfit", sans-serif';
+    ctx.fillText('Global AI Community', fx, stripCenterY);
+  }
+  fx += gaicW + divGap;
+
+  ctx.fillStyle = '#CBD5E1';
+  ctx.fillRect(fx, stripCenterY - 18, 1.5, 36);
+  fx += 1.5 + divGap;
+
+  if (sheryiansImg) {
+    ctx.drawImage(sheryiansImg, fx, stripCenterY - sheryiansH / 2, sheryiansW, sheryiansH);
+  } else {
+    ctx.fillStyle = '#111216';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 16px "Outfit", sans-serif';
+    ctx.fillText('Sheryians', fx, stripCenterY);
+  }
 }
 
 export async function drawBadgeBackCanvas(
@@ -361,11 +438,11 @@ export async function drawBadgeBackCanvas(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 44px "Outfit", sans-serif';
-  ctx.fillText('IGNITE //localhost', W / 2, 330);
+  ctx.font = '800 30px "Outfit", sans-serif';
+  ctx.fillText('Microsoft Ignite //localhost Bhopal', W / 2, 330);
   ctx.fillStyle = '#A5B8FC';
-  ctx.font = '700 28px "JetBrains Mono", monospace';
-  ctx.fillText('BHOPAL 2027', W / 2, 385);
+  ctx.font = '700 24px "JetBrains Mono", monospace';
+  ctx.fillText('2027', W / 2, 382);
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 32px "Outfit", sans-serif';
@@ -373,15 +450,15 @@ export async function drawBadgeBackCanvas(
 
   ctx.fillStyle = '#DCE5FE';
   ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('12:00 PM â€“ 4:00 PM IST Â· Sheryians HQ, Bhopal', W / 2, 628);
+  ctx.fillText('12:00 PM – 4:00 PM IST · Sheryians HQ, Bhopal', W / 2, 628);
   ctx.fillStyle = '#A5B8FC';
   ctx.font = '500 17px "JetBrains Mono", monospace';
-  ctx.fillText('Knowvy Technologies Ã— Global AI Community', W / 2, 672);
+  ctx.fillText('Knowvy Technologies × Global AI Community', W / 2, 672);
 
   const qrSize = 156;
   try {
     const qrCanvas = document.createElement('canvas');
-    await QRCode.toCanvas(qrCanvas, EVENT_INFO.urls.eventPage, {
+    await QRCode.toCanvas(qrCanvas, EVENT_INFO.urls.knowvyLinktree, {
       width: qrSize,
       margin: 1,
       color: { dark: '#111216', light: '#FFFFFF' },
@@ -428,12 +505,10 @@ export function drawLanyardStrapCanvas(canvas: HTMLCanvasElement): void {
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '800 25px "Outfit", sans-serif';
-  for (let offset = -400; offset <= 400; offset += 280) {
+  ctx.font = '800 20px "Outfit", sans-serif';
+  for (const offset of [-256, 256]) {
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillText('IGNITE //localhost', offset - 40, 0);
-    ctx.fillStyle = '#A5B8FC';
-    ctx.fillText('BHOPAL 2027', offset + 110, 0);
+    ctx.fillText('Microsoft Ignite //localhost Bhopal', offset, 0);
   }
   ctx.restore();
 }
